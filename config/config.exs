@@ -12,9 +12,20 @@ config :ash_oban, pro?: false
 config :api_bots, Oban,
   engine: Oban.Engines.Basic,
   notifier: Oban.Notifiers.Postgres,
-  queues: [default: 10],
+  queues: [
+    default: 10,
+    bot_executions: 50,
+    scheduled_bots: 25,
+    webhooks: 20,
+    monitoring: 5
+  ],
   repo: ApiBots.Repo,
-  plugins: [{Oban.Plugins.Cron, []}]
+  plugins: [
+    {Oban.Plugins.Cron, crontab: []},
+    {Oban.Plugins.Pruner, max_age: 60 * 60 * 24 * 7}, # 7 days
+    {Oban.Plugins.Reindexer, schedule: "0 2 * * *"}, # Daily at 2 AM
+    {Oban.Plugins.Lifeline, rescue_after: :timer.minutes(30)}
+  ]
 
 config :ash,
   allow_forbidden_field_for_relationships_by_default?: true,
@@ -60,7 +71,7 @@ config :spark,
 config :api_bots,
   ecto_repos: [ApiBots.Repo],
   generators: [timestamp_type: :utc_datetime],
-  ash_domains: [ApiBots.Accounts]
+  ash_domains: [ApiBots.Integrations, ApiBots.Bots, ApiBots.Accounts]
 
 # Configures the endpoint
 config :api_bots, ApiBotsWeb.Endpoint,

@@ -17,8 +17,9 @@ defmodule ApiBots.Application do
          Application.fetch_env!(:api_bots, Oban)
        )},
       {Phoenix.PubSub, name: ApiBots.PubSub},
-      # Start a worker by calling: ApiBots.Worker.start_link(arg)
-      # {ApiBots.Worker, arg},
+      # Bot infrastructure
+      {ApiBots.BotAgentSupervisor, []},
+      ApiBots.SignalSubscriber,
       # Start to serve requests, typically the last entry
       ApiBotsWeb.Endpoint,
       {AshAuthentication.Supervisor, [otp_app: :api_bots]}
